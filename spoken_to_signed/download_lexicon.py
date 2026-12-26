@@ -2,7 +2,6 @@ import argparse
 import csv
 import os
 import time
-from datetime import datetime
 
 from pose_format import Pose, PoseHeader
 from pose_format.numpy import NumPyPoseBody
@@ -84,7 +83,6 @@ def load_signsuisse(directory_path: str, max_retries: int = 5, retry_delay: int 
     import tensorflow_datasets as tfds
     from requests.exceptions import ChunkedEncodingError
     from requests.exceptions import ConnectionError as RequestsConnectionError
-    from sign_language_datasets.datasets.config import SignDatasetConfig
 
     # noinspection PyUnresolvedReferences
     from sign_language_datasets.datasets.signsuisse.signsuisse import _POSE_HEADERS
@@ -95,13 +93,10 @@ def load_signsuisse(directory_path: str, max_retries: int = 5, retry_delay: int 
         "ch-it": "slf",
     }
 
-    # for cache busting, we use today's date
-    date_str = datetime.now().strftime("%Y-%m-%d")
-    config = SignDatasetConfig(name=date_str, version="1.0.0", include_video=False, include_pose="holistic")
-
     for attempt in range(max_retries):
         try:
-            dataset = tfds.load(name="sign_suisse", builder_kwargs={"config": config})
+            # Use the registered pose-only config so the cache key stays stable across days.
+            dataset = tfds.load(name="sign_suisse/holistic:1.0.0")
             break
         except (ChunkedEncodingError, RequestsConnectionError) as e:
             if attempt == max_retries - 1:

@@ -25,6 +25,10 @@ download_lexicon \
   --directory <path_to_directory>
 ```
 
+SignSuisse uses the same TFDS cache entry across days. Retrying the command can reuse cached work.
+Previously dated entries are separate. A completed cache may omit newer files. To rebuild from scratch,
+set `TFDS_DATA_DIR` to a new, empty directory before running the command.
+
 ## Usage
 
 For language codes, we use the [IANA Language Subtag Registry](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry).
